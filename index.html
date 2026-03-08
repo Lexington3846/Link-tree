@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reincarnators | Official Links</title>
+    
+    <!-- Three.js for 3D Background -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --dark-blue: #0a1628;
+            --navy: #1e3a8a;
+            --royal-blue: #3b82f6;
+            --white: #ffffff;
+            --glass: rgba(255, 255, 255, 0.25);
+            --glass-strong: rgba(255, 255, 255, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.3);
+            --glass-icon-bg: rgba(255, 255, 255, 0.15);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--dark-blue);
+            color: var(--white);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* 3D Canvas Background */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Main Content Container */
+        .main-container {
+            position: relative;
+            z-index: 10;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Admin Toggle Button */
+        .admin-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: var(--glass-strong);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            color: var(--white);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 20px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .admin-toggle:hover {
+            background: var(--royal-blue);
+            transform: rotate(90deg);
+        }
+
+        .admin-toggle:active {
+            transform: rotate(90deg) scale(0.9);
+        }
+
+        /* Profile Section */
+        .profile-section {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 1s ease;
+        }
+
+        .profile-image-container {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            padding: 5px;
+            background: linear-gradient(135deg, var(--royal-blue), var(--navy));
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .profile-image-container:hover {
+            transform: scale(1.05);
+        }
+
+        .profile-image-container:active {
+            transform: scale(0.95);
+        }
+
+        .profile-image {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--dark-blue);
+            background: var(--navy);
+        }
+
+        .edit-overlay {
+            position: absolute;
+            inset: 5px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .profile-image-container:hover .edit-overlay {
+            opacity: 1;
+        }
+
+        .artist-name {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, var(--white), var(--royal-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            cursor: pointer;
+            position: relative;
+            display: inline-block;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .artist-name:hover::after {
+            content: '✎';
+            position: absolute;
+            right: -30px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1rem;
+            -webkit-text-fill-color: var(--royal-blue);
+        }
+
+        .artist-name:active {
+            transform: scale(0.95);
+        }
+
+        /* Join Reincarnators Badge */
+        .community-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--glass-strong);
+            backdrop-filter: blur(10px);
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: 1px solid var(--glass-border);
+            margin-top: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: var(--white);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .community-badge:hover {
+            background: rgba(245, 158, 11, 0.3);
+            border-color: #f59e0b;
+            transform: translateY(-2px);
+        }
+
+        .community-badge:active {
+            transform: translateY(0) scale(0.95);
+        }
+
+        .phoenix-emoji {
+            font-size: 1.3rem;
+            line-height: 1;
+        }
+
+        /* Notification Bell */
+        .notification-section {
+            margin-bottom: 30px;
+            animation: fadeInUp 1s ease 0.2s both;
+        }
+
+        .notify-btn {
+            background: linear-gradient(135deg, var(--royal-blue), var(--navy));
+            border: none;
+            color: var(--white);
+            padding: 15px 30px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3);
+            position: relative;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .notify-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .notify-btn:hover::before {
+            left: 100%;
+        }
+
+        .notify-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(59, 130, 246, 0.4);
+        }
+
+        .notify-btn:active {
+            transform: translateY(-1px) scale(0.95);
+        }
+
+        .notify-btn.active {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .notify-btn i {
+            font-size: 1.2rem;
+        }
+
+        .pulse-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 30px;
+            border: 2px solid var(--royal-blue);
+            animation: pulse 2s infinite;
+            pointer-events: none;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        /* Links Container */
+        .links-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            animation: fadeInUp 1s ease 0.4s both;
+        }
+
+        /* 3D Link Cards - More Glassy */
+        .link-card {
+            position: relative;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 2px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            transform-style: preserve-3d;
+            transform: perspective(1000px) rotateX(0) rotateY(0);
+            text-decoration: none;
+            color: var(--white);
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .link-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .link-card:hover::before {
+            opacity: 1;
+        }
+
+        .link-card:hover {
+            transform: perspective(1000px) rotateX(5deg) rotateY(5deg) translateZ(20px);
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 30px rgba(59, 130, 246, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .link-card:active {
+            transform: perspective(1000px) rotateX(0) rotateY(0) translateZ(0) scale(0.95);
+            transition: all 0.1s;
+        }
+
+        /* Glassy Icon Container - Less Transparent */
+        .link-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            transition: all 0.3s;
+        }
+
+        .link-card:hover .link-icon {
+            transform: scale(1.1) translateZ(30px);
+            background: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+        }
+
+        .link-info {
+            flex: 1;
+        }
+
+        .link-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+        }
+
+        .link-subtitle {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        .link-arrow {
+            opacity: 0;
+            transform: translateX(-10px);
+            transition: all 0.3s;
+        }
+
+        .link-card:hover .link-arrow {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Admin Controls */
+        .admin-panel {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100vh;
+            background: rgba(10, 22, 40, 0.98);
+            backdrop-filter: blur(20px);
+            border-left: 1px solid var(--glass-border);
+            z-index: 999;
+            transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+            padding: 80px 30px 30px;
+        }
+
+        .admin-panel.open {
+            right: 0;
+        }
+
+        .admin-header {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .admin-section {
+            margin-bottom: 30px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .admin-section-title {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.7;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass);
+            color: var(--white);
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--royal-blue);
+        }
+
+        .platform-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .platform-item {
+            background: var(--glass);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .platform-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .platform-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-edit {
+            background: var(--royal-blue);
+            color: white;
+        }
+
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .btn-icon:active {
+            transform: scale(0.9);
+        }
+
+        .add-platform-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--royal-blue), var(--navy));
+            border: none;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .add-platform-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .add-platform-btn:active {
+            transform: translateY(0) scale(0.95);
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 15px;
+            background: #10b981;
+            border: none;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all 0.3s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .save-btn:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .save-btn:active {
+            transform: translateY(0) scale(0.95);
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            z-index: 998;
+        }
+
+        .overlay.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            background: rgba(10, 22, 40, 0.98);
+            backdrop-filter: blur(20px);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            z-index: 1001;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s;
+            min-width: 350px;
+        }
+
+        .modal.show {
+            opacity: 1;
+            pointer-events: all;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .modal-header {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 1.5rem;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .close-modal:active {
+            transform: scale(0.9);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--white);
+            color: var(--dark-blue);
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 1002;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            opacity: 0.6;
+            font-size: 0.9rem;
+        }
+
+        .footer-brand {
+            font-weight: 700;
+            color: var(--royal-blue);
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .admin-panel {
+                width: 100%;
+                right: -100%;
+            }
+            
+            .artist-name {
+                font-size: 1.8rem;
+            }
+        }
+
+        /* Phoenix Logo Watermark */
+        .phoenix-watermark {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 100px;
+            height: 100px;
+            opacity: 0.1;
+            pointer-events: none;
+            z-index: 5;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 3D Background Canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- Admin Toggle -->
+    <button class="admin-toggle" onclick="triggerHaptic(this); toggleAdmin()" title="Edit Profile">
+        <i class="fas fa-cog"></i>
+    </button>
+
+    <!-- Overlay -->
+    <div class="overlay" id="overlay" onclick="closeAll()"></div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        
+        <!-- Profile Section -->
+        <div class="profile-section">
+            <div class="profile-image-container" onclick="triggerHaptic(this); editProfileImage()">
+                <img src="https://via.placeholder.com/150/1e3a8a/ffffff?text=Artist" alt="Profile" class="profile-image" id="profileImage">
+                <div class="edit-overlay">
+                    <i class="fas fa-camera"></i>
+                </div>
+            </div>
+            <h1 class="artist-name" id="artistName" onclick="triggerHaptic(this); editName()">Your Name</h1>
+            
+            <!-- Join Reincarnators Badge -->
+            <a href="#" class="community-badge" id="communityLink" onclick="triggerHaptic(this); goToCommunity(event)">
+                <span class="phoenix-emoji">🐦‍🔥</span>
+                <span>Join Reincarnators</span>
+            </a>
+        </div>
+
+        <!-- Notification Bell -->
+        <div class="notification-section">
+            <button class="notify-btn" id="notifyBtn" onclick="triggerHaptic(this); toggleNotifications()">
+                <span class="pulse-ring" id="pulseRing" style="display: none;"></span>
+                <i class="fas fa-bell" id="bellIcon"></i>
+                <span id="notifyText">Get Notified</span>
+            </button>
+        </div>
+
+        <!-- Links Container -->
+        <div class="links-container" id="linksContainer">
+            <!-- Links will be populated by JavaScript -->
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>© 2024 <span class="footer-brand">Flyboy Sirius</span>. All rights reserved.</p>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div class="admin-panel" id="adminPanel">
+        <div class="admin-header">
+            <i class="fas fa-sliders-h"></i>
+            <span>Admin Control</span>
+        </div>
+
+        <div class="admin-section">
+            <div class="admin-section-title">Profile Settings</div>
+            <div class="form-group">
+                <label>Artist Name</label>
+                <input type="text" id="adminName" placeholder="Enter your name">
+            </div>
+            <div class="form-group">
+                <label>Profile Image URL</label>
+                <input type="text" id="adminImage" placeholder="https://example.com/image.jpg">
+            </div>
+            <div class="form-group">
+                <label>Reincarnators Community Link</label>
+                <input type="text" id="communityUrl" placeholder="https://discord.com/invite/...">
+            </div>
+        </div>
+
+        <div class="admin-section">
+            <div class="admin-section-title">Platform Links</div>
+            <div class="platform-list" id="platformList">
+                <!-- Platform items will be populated here -->
+            </div>
+            <button class="add-platform-btn" onclick="triggerHaptic(this); openAddModal()" style="margin-top: 15px;">
+                <i class="fas fa-plus"></i> Add New Platform
+            </button>
+        </div>
+
+        <button class="save-btn" onclick="triggerHaptic(this); saveChanges()">
+            <i class="fas fa-save"></i> Save Changes
+        </button>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div class="modal" id="platformModal">
+        <button class="close-modal" onclick="triggerHaptic(this); closeModal()">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="modal-header" id="modalTitle">Add Platform</div>
+        
+        <div class="form-group">
+            <label>Platform Name</label>
+            <input type="text" id="platformName" placeholder="e.g., Spotify">
+        </div>
+        
+        <div class="form-group">
+            <label>URL</label>
+            <input type="text" id="platformUrl" placeholder="https://...">
+        </div>
+        
+        <div class="form-group">
+            <label>Icon Class (Font Awesome)</label>
+            <input type="text" id="platformIcon" placeholder="fas fa-music">
+        </div>
+        
+        <div class="form-group">
+            <label>Subtitle</label>
+            <input type="text" id="platformSubtitle" placeholder="e.g., Stream my latest track">
+        </div>
+        
+        <div class="form-group">
+            <label>Color (optional)</label>
+            <input type="color" id="platformColor" value="#3b82f6" style="height: 50px; cursor: pointer;">
+        </div>
+
+        <button class="save-btn" onclick="triggerHaptic(this); savePlatform()">
+            Save Platform
+        </button>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Data Management
+        let profileData = {
+            name: "Flyboy Sirius",
+            image: "https://via.placeholder.com/150/1e3a8a/ffffff?text=FS",
+            communityUrl: "https://discord.com",
+            notificationsEnabled: false
+        };
+
+        let platforms = [
+            {
+                id: 1,
+                name: "Spotify",
+                url: "",
+                icon: "fab fa-spotify",
+                subtitle: "Add your Spotify link",
+                color: "#1DB954"
+            },
+            {
+                id: 2,
+                name: "Apple Music",
+                url: "",
+                icon: "fab fa-apple",
+                subtitle: "Add your Apple Music link",
+                color: "#FA243C"
+            },
+            {
+                id: 3,
+                name: "YouTube",
+                url: "",
+                icon: "fab fa-youtube",
+                subtitle: "Add your YouTube link",
+                color: "#FF0000"
+            },
+            {
+                id: 4,
+                name: "Instagram",
+                url: "",
+                icon: "fab fa-instagram",
+                subtitle: "Add your Instagram link",
+                color: "#E4405F"
+            },
+            {
+                id: 5,
+                name: "Twitter",
+                url: "",
+                icon: "fab fa-twitter",
+                subtitle: "Add your Twitter link",
+                color: "#1DA1F2"
+            },
+            {
+                id: 6,
+                name: "TikTok",
+                url: "",
+                icon: "fab fa-tiktok",
+                subtitle: "Add your TikTok link",
+                color: "#000000"
+            },
+            {
+                id: 7,
+                name: "SoundCloud",
+                url: "",
+                icon: "fab fa-soundcloud",
+                subtitle: "Add your SoundCloud link",
+                color: "#FF5500"
+            },
+            {
+                id: 8,
+                name: "Reincarnators",
+                url: "",
+                icon: "fas fa-fire",
+                subtitle: "Add your community link",
+                color: "#f59e0b"
+            }
+        ];
+
+        let editingId = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initThreeJS();
+            loadData();
+            renderLinks();
+            setupHapticFeedback();
+        });
+
+        // Haptic Touch Feedback System
+        function triggerHaptic(element) {
+            // Vibration feedback (50ms for sharp feedback)
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+            
+            // Visual feedback - scale down
+            if (element) {
+                element.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    element.style.transform = '';
+                }, 100);
+            }
+        }
+
+        // Setup haptic feedback for all interactive elements
+        function setupHapticFeedback() {
+            // Add touch event listeners for mobile haptic feedback
+            const allButtons = document.querySelectorAll('button, a, .link-card, .profile-image-container, .artist-name, .community-badge, .btn-icon, .close-modal');
+            
+            allButtons.forEach(btn => {
+                // Touch start - immediate feedback
+                btn.addEventListener('touchstart', function(e) {
+                    if (navigator.vibrate) navigator.vibrate(50);
+                    this.style.transform = 'scale(0.95)';
+                }, {passive: true});
+                
+                // Touch end - release
+                btn.addEventListener('touchend', function(e) {
+                    this.style.transform = '';
+                }, {passive: true});
+                
+                // Touch cancel - release
+                btn.addEventListener('touchcancel', function(e) {
+                    this.style.transform = '';
+                }, {passive: true});
+            });
+        }
+
+        // Three.js 3D Phoenix Background
+        function initThreeJS() {
+            const container = document.getElementById('canvas-container');
+            const scene = new THREE.Scene();
+            
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 30;
+
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            // Create Phoenix Particle System
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 1500;
+            const posArray = new Float32Array(particlesCount * 3);
+            const scaleArray = new Float32Array(particlesCount);
+
+            for(let i = 0; i < particlesCount * 3; i += 3) {
+                // Create phoenix wing shape using mathematical curves
+                const t = (i / 3) / particlesCount;
+                const angle = t * Math.PI * 4;
+                const radius = 10 + Math.sin(angle * 3) * 5;
+                
+                posArray[i] = Math.cos(angle) * radius + (Math.random() - 0.5) * 2;     // x
+                posArray[i+1] = Math.sin(angle) * radius * 0.6 + (Math.random() - 0.5) * 2; // y (flattened)
+                posArray[i+2] = (Math.random() - 0.5) * 10;                                 // z
+                
+                scaleArray[i/3] = Math.random();
+            }
+
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            particlesGeometry.setAttribute('scale', new THREE.BufferAttribute(scaleArray, 1));
+
+            // Custom shader material for phoenix effect
+            const particlesMaterial = new THREE.PointsMaterial({
+                size: 0.2,
+                color: 0x3b82f6,
+                transparent: true,
+                opacity: 0.6,
+                blending: THREE.AdditiveBlending
+            });
+
+            const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particlesMesh);
+
+            // Add ambient light
+            const ambientLight = new THREE.AmbientLight(0x404040, 2);
+            scene.add(ambientLight);
+
+            // Add point lights for dramatic effect
+            const blueLight = new THREE.PointLight(0x3b82f6, 2, 50);
+            blueLight.position.set(10, 10, 10);
+            scene.add(blueLight);
+
+            const whiteLight = new THREE.PointLight(0xffffff, 1, 50);
+            whiteLight.position.set(-10, -10, 10);
+            scene.add(whiteLight);
+
+            // Mouse interaction
+            let mouseX = 0;
+            let mouseY = 0;
+            let targetX = 0;
+            let targetY = 0;
+
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+                mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+            });
+
+            // Animation loop
+            const clock = new THREE.Clock();
+
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                const elapsedTime = clock.getElapsedTime();
+
+                // Rotate particles slowly
+                particlesMesh.rotation.y = elapsedTime * 0.05;
+                particlesMesh.rotation.z = elapsedTime * 0.02;
+
+                // Mouse follow with easing
+                targetX = mouseX * 0.5;
+                targetY = mouseY * 0.5;
+                
+                particlesMesh.rotation.x += 0.05 * (targetY - particlesMesh.rotation.x);
+                particlesMesh.rotation.y += 0.05 * (targetX - particlesMesh.rotation.y);
+
+                // Pulse effect
+                const scale = 1 + Math.sin(elapsedTime * 2) * 0.05;
+                particlesMesh.scale.set(scale, scale, scale);
+
+                renderer.render(scene, camera);
+            }
+
+            animate();
+
+            // Handle resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        // Load saved data from localStorage
+        function loadData() {
+            const savedProfile = localStorage.getItem('profileData');
+            const savedPlatforms = localStorage.getItem('platforms');
+            
+            if (savedProfile) {
+                profileData = JSON.parse(savedProfile);
+            }
+            
+            if (savedPlatforms) {
+                platforms = JSON.parse(savedPlatforms);
+            }
+
+            // Update UI
+            document.getElementById('artistName').textContent = profileData.name;
+            document.getElementById('profileImage').src = profileData.image;
+            document.getElementById('adminName').value = profileData.name;
+            document.getElementById('adminImage').value = profileData.image;
+            document.getElementById('communityUrl').value = profileData.communityUrl || '';
+            
+            // Update community link
+            const communityLink = document.getElementById('communityLink');
+            if (profileData.communityUrl) {
+                communityLink.href = profileData.communityUrl;
+            }
+        }
+
+        // Render Links
+        function renderLinks() {
+            const container = document.getElementById('linksContainer');
+            container.innerHTML = platforms.map(platform => `
+                <a href="${platform.url || '#'}" target="_blank" class="link-card" 
+                   style="--platform-color: ${platform.color}; ${!platform.url ? 'opacity: 0.9;' : ''}"
+                   onclick="triggerHaptic(this); ${!platform.url ? 'event.preventDefault(); showToast(\'Add link in admin panel\');' : ''}">
+                    <div class="link-icon" style="background: ${platform.color}30; color: ${platform.color}; border-color: ${platform.color}50;">
+                        <i class="${platform.icon}"></i>
+                    </div>
+                    <div class="link-info">
+                        <div class="link-title">${platform.name}</div>
+                        <div class="link-subtitle">${platform.subtitle}</div>
+                    </div>
+                    <div class="link-arrow">
+                        <i class="fas fa-external-link-alt"></i>
+                    </div>
+                </a>
+            `).join('');
+
+            renderAdminList();
+        }
+
+        // Render Admin Platform List
+        function renderAdminList() {
+            const list = document.getElementById('platformList');
+            list.innerHTML = platforms.map(platform => `
+                <div class="platform-item" data-id="${platform.id}">
+                    <div class="platform-info">
+                        <i class="${platform.icon}" style="color: ${platform.color}"></i>
+                        <span>${platform.name}</span>
+                    </div>
+                    <div class="platform-actions">
+                        <button class="btn-icon btn-edit" onclick="event.stopPropagation(); triggerHaptic(this); editPlatform(${platform.id})">
+                            <i class="fas fa-pen"></i>
+                        </button>
+                        <button class="btn-icon btn-delete" onclick="event.stopPropagation(); triggerHaptic(this); deletePlatform(${platform.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Toggle Admin Panel
+        function toggleAdmin() {
+            const panel = document.getElementById('adminPanel');
+            const overlay = document.getElementById('overlay');
+            
+            panel.classList.toggle('open');
+            overlay.classList.toggle('show');
+        }
+
+        function closeAll() {
+            document.getElementById('adminPanel').classList.remove('open');
+            document.getElementById('overlay').classList.remove('show');
+            closeModal();
+        }
+
+        // Edit Profile
+        function editName() {
+            const newName = prompt("Enter your name:", profileData.name);
+            if (newName && newName.trim()) {
+                profileData.name = newName.trim();
+                document.getElementById('artistName').textContent = profileData.name;
+                document.getElementById('adminName').value = profileData.name;
+                saveToStorage();
+                showToast("Name updated!");
+            }
+        }
+
+        function editProfileImage() {
+            const newUrl = prompt("Enter image URL:", profileData.image);
+            if (newUrl && newUrl.trim()) {
+                profileData.image = newUrl.trim();
+                document.getElementById('profileImage').src = profileData.image;
+                document.getElementById('adminImage').value = profileData.image;
+                saveToStorage();
+                showToast("Profile image updated!");
+            }
+        }
+
+        // Go to Community
+        function goToCommunity(event) {
+            if (!profileData.communityUrl) {
+                event.preventDefault();
+                showToast("Add community link in admin panel");
+            }
+        }
+
+        // Platform Management
+        function openAddModal() {
+            editingId = null;
+            document.getElementById('modalTitle').textContent = 'Add Platform';
+            document.getElementById('platformName').value = '';
+            document.getElementById('platformUrl').value = '';
+            document.getElementById('platformIcon').value = '';
+            document.getElementById('platformSubtitle').value = '';
+            document.getElementById('platformColor').value = '#3b82f6';
+            
+            document.getElementById('platformModal').classList.add('show');
+            document.getElementById('overlay').classList.add('show');
+        }
+
+        function editPlatform(id) {
+            const platform = platforms.find(p => p.id === id);
+            if (!platform) return;
+
+            editingId = id;
+            document.getElementById('modalTitle').textContent = 'Edit Platform';
+            document.getElementById('platformName').value = platform.name;
+            document.getElementById('platformUrl').value = platform.url;
+            document.getElementById('platformIcon').value = platform.icon;
+            document.getElementById('platformSubtitle').value = platform.subtitle;
+            document.getElementById('platformColor').value = platform.color;
+
+            document.getElementById('platformModal').classList.add('show');
+            document.getElementById('overlay').classList.add('show');
+        }
+
+        // Delete Platform Function
+        function deletePlatform(id) {
+            if (confirm("Are you sure you want to delete this platform?")) {
+                // Filter out the platform with the matching id
+                platforms = platforms.filter(p => p.id !== id);
+                
+                // Re-render the lists
+                renderLinks();
+                renderAdminList();
+                
+                // Save to storage
+                saveToStorage();
+                
+                showToast("Platform deleted");
+            }
+        }
+
+        function savePlatform() {
+            const name = document.getElementById('platformName').value.trim();
+            const url = document.getElementById('platformUrl').value.trim();
+            const icon = document.getElementById('platformIcon').value.trim() || 'fas fa-link';
+            const subtitle = document.getElementById('platformSubtitle').value.trim();
+            const color = document.getElementById('platformColor').value;
+
+            if (!name) {
+                showToast("Please enter platform name");
+                return;
+            }
+
+            if (editingId) {
+                const index = platforms.findIndex(p => p.id === editingId);
+                if (index !== -1) {
+                    platforms[index] = { ...platforms[index], name, url, icon, subtitle, color };
+                }
+            } else {
+                const newId = Math.max(...platforms.map(p => p.id), 0) + 1;
+                platforms.push({ id: newId, name, url, icon, subtitle, color });
+            }
+
+            renderLinks();
+            closeModal();
+            saveToStorage();
+            showToast(editingId ? "Platform updated!" : "Platform added!");
+        }
+
+        function closeModal() {
+            document.getElementById('platformModal').classList.remove('show');
+            if (!document.getElementById('adminPanel').classList.contains('open')) {
+                document.getElementById('overlay').classList.remove('show');
+            }
+        }
+
+        // Save Changes
+        function saveChanges() {
+            profileData.name = document.getElementById('adminName').value || profileData.name;
+            profileData.image = document.getElementById('adminImage').value || profileData.image;
+            profileData.communityUrl = document.getElementById('communityUrl').value || profileData.communityUrl;
+            
+            document.getElementById('artistName').textContent = profileData.name;
+            document.getElementById('profileImage').src = profileData.image;
+            
+            const communityLink = document.getElementById('communityLink');
+            if (profileData.communityUrl) {
+                communityLink.href = profileData.communityUrl;
+            }
+            
+            saveToStorage();
+            toggleAdmin();
+            showToast("All changes saved!");
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('profileData', JSON.stringify(profileData));
+            localStorage.setItem('platforms', JSON.stringify(platforms));
+        }
+
+        // Notifications
+        function toggleNotifications() {
+            const btn = document.getElementById('notifyBtn');
+            const text = document.getElementById('notifyText');
+            const icon = document.getElementById('bellIcon');
+            const ring = document.getElementById('pulseRing');
+            
+            profileData.notificationsEnabled = !profileData.notificationsEnabled;
+            
+            if (profileData.notificationsEnabled) {
+                // Request permission
+                requestNotificationPermission();
+                
+                btn.classList.add('active');
+                text.textContent = 'Notifications On';
+                icon.classList.remove('fa-bell');
+                icon.classList.add('fa-bell-slash');
+                ring.style.display = 'block';
+                
+                showToast("You'll be notified of new drops!");
+                subscribeToPushNotifications();
+            } else {
+                btn.classList.remove('active');
+                text.textContent = 'Get Notified';
+                icon.classList.remove('fa-bell-slash');
+                icon.classList.add('fa-bell');
+                ring.style.display = 'none';
+                showToast("Notifications turned off");
+                unsubscribeFromPushNotifications();
+            }
+            
+            saveToStorage();
+        }
+
+        // Request browser notification permission
+        function requestNotificationPermission() {
+            if ('Notification' in window && Notification.permission !== 'granted') {
+                Notification.requestPermission().then(permission => {
+                    if (permission === 'granted') {
+                        new Notification("🐦‍🔥 Reincarnators", {
+                            body: "You're now subscribed to Flyboy Sirius updates!",
+                            icon: profileData.image
+                        });
+                    }
+                });
+            }
+        }
+
+        // Simulate push notification subscription
+        function subscribeToPushNotifications() {
+            console.log("Subscribed to notifications");
+            localStorage.setItem('pushSubscription', JSON.stringify({
+                endpoint: 'demo-endpoint',
+                subscribed: true,
+                timestamp: new Date().toISOString()
+            }));
+        }
+
+        function unsubscribeFromPushNotifications() {
+            console.log("Unsubscribed from notifications");
+            localStorage.removeItem('pushSubscription');
+        }
+
+        // Toast Notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Check for saved notification preference on load
+        window.addEventListener('load', () => {
+            if (profileData.notificationsEnabled) {
+                document.getElementById('notifyBtn').classList.add('active');
+                document.getElementById('notifyText').textContent = 'Notifications On';
+                document.getElementById('bellIcon').classList.remove('fa-bell');
+                document.getElementById('bellIcon').classList.add('fa-bell-slash');
+                document.getElementById('pulseRing').style.display = 'block';
+            }
+        });
+
+        // Service Worker for background notifications
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('data:text/javascript,' + encodeURIComponent(`
+                self.addEventListener('push', event => {
+                    const data = event.data.json();
+                    self.registration.showNotification(data.title, {
+                        body: data.body,
+                        icon: data.icon,
+                        url: data.url
+                    });
+                });
+            `)).catch(err => console.log('Service Worker registration failed'));
+        }
+    </script>
+</body>
+</html>
